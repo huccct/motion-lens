@@ -1,0 +1,68 @@
+#setup {
+  --accent: var(--a);
+  box-sizing: border-box;
+  width: min(760px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  padding: clamp(14px, 3vw, 24px);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 25px 100px #0009;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#setup[data-clip="b"] { --accent: var(--b) }
+#setup::backdrop { background: #07080bbb; backdrop-filter: blur(5px) }
+#setup [hidden] { display: none !important }
+#setup h2 { margin: 0; font-size: 20px; letter-spacing: -.03em }
+#setup p, #setup small { font-size: 13px; line-height: 1.45; color: var(--muted) }
+#setup p { margin: 6px 0 12px }
+#setup :is(.slots,.timeline,.coords,.actions,label) { display: flex; align-items: center; gap: 8px }
+#setup .slots { margin: 16px 0 12px }
+#setup button { min-height: 34px; justify-content: center; white-space: nowrap }
+#setup [data-slot] { flex: 1; min-width: 0; justify-content: flex-start; gap: 10px }
+#setup [data-slot] span { overflow: hidden; text-overflow: ellipsis }
+#setup [data-slot="0"] b { color: var(--a) }
+#setup [data-slot="1"] b { color: var(--b) }
+#setup [aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg)) }
+#setup #setup-pick {
+  width: 100%; min-height: 180px; flex-direction: column; gap: 6px;
+  border: 1px dashed #595e65; border-radius: 10px; white-space: normal;
+}
+#setup #setup-pick:hover { color: var(--a); border-color: var(--a) }
+#setup #setup-frame {
+  position: relative; height: clamp(170px, 39dvh, 395px); cursor: crosshair;
+  background: #08090b; border-radius: 8px; overflow: hidden;
+  user-select: none; touch-action: none;
+}
+#setup #setup-frame :is(video,svg) {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  object-fit: contain; pointer-events: none;
+}
+#setup #setup-frame rect { stroke: var(--accent); stroke-width: 2px; fill: var(--accent); fill-opacity: .12 }
+#setup .timeline { margin: 12px 0 14px }
+#setup label { gap: 5px; color: var(--muted); font-size: 12px }
+#setup input[type="range"] { flex: 1; min-width: 40px; accent-color: var(--accent); margin: 0 }
+#setup input[type="number"] {
+  font: 13px ui-monospace, monospace; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); padding: 6px; border-radius: 6px; width: 76px; min-width: 0;
+}
+#setup .timeline input[type="number"] { width: 100px }
+#setup .coords label { flex: 1; min-width: 0 }
+#setup .coords input { flex: 1; width: 0 }
+#setup small { white-space: nowrap; font-variant-numeric: tabular-nums }
+#setup #setup-message:not(:empty) { font-size: 13px; line-height: 1.4; margin-top: 12px; color: #f3ce97 }
+#setup progress { width: 100%; height: 8px; accent-color: var(--accent) }
+#setup .actions { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); justify-content: flex-end }
+#setup .actions small { margin-right: auto }
+@media (max-width: 560px) {
+  #setup .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #setup .timeline { flex-wrap: wrap }
+  #setup .timeline label { flex-basis: 100%; justify-content: flex-end }
+  #setup .coords, #setup .actions { flex-wrap: wrap }
+  #setup .coords small, #setup .actions small { flex-basis: 100%; font-size: 12px }
+  #setup .coords input { padding: 5px 3px; appearance: textfield }
+}

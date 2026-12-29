@@ -1,0 +1,10 @@
+.DS_Store
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+!demo/a.webm
+!demo/b.webm
+trace.json
+motion-lens-*.json

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Compare interaction recordings, find motion differences and copy evidence for your AI coding assistant. All analysis runs locally.">
+<title>Motion Lens — Compare UI motion</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="file" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="focus" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+  <symbol id="guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.8-1.5 2M12 16.8v.1"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m5-5-5 5-5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="jump" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M20 12H4"/></symbol>
+  <symbol id="step" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="zero" viewBox="0 0 24 24"><path d="M2 12h7m-3-3 3 3-3 3M22 12h-7m3-3-3 3 3 3M12 3v18"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+</svg>
+<header>
+  <div class="wrap mast">
+    <h1><img src="mark.svg" width="37" height="30" alt="">Motion Lens</h1>
+    <span id="demo-label">Demo</span>
+    <button id="help" aria-label="How to use Motion Lens" title="Guide and shortcuts"><svg><use href="#guide"/></svg><span>Guide</span></button>
+    <button id="import"><svg><use href="#file"/></svg>Import<span> clips</span></button>
+    <button class="primary" id="brief" disabled><svg><use href="#copy"/></svg>Copy for AI</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="banner" role="alert" hidden></div>
+  <div id="stage" aria-label="Video comparison" aria-busy="true">
+    <div class="loading" role="status">Opening the West Lake demo…</div>
+  </div>
+  <template id="panel">
+    <article>
+      <div class="cliphead"><span class="tag"></span><h2></h2><span class="filename"></span><output></output></div>
+      <div class="viewport">
+        <div class="overlay" aria-hidden="true"><div class="reference"></div><div class="target"></div></div>
+      </div>
+    </article>
+  </template>
+  <div class="transport">
+    <div class="group">
+      <button id="prev" class="icon" aria-label="Previous sample" title="Previous sample (←)"><svg style="transform:rotate(180deg)"><use href="#step"/></svg></button>
+      <button id="toggle" aria-label="Play" title="Play or pause (Space)"><svg><use href="#play"/></svg></button>
+      <button id="next" class="icon" aria-label="Next sample" title="Next sample (→)"><svg><use href="#step"/></svg></button>
+      <select id="speed" aria-label="Playback speed"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
+    </div>
+    <div class="group time"><button class="plain" id="zeroBtn" title="Go to aligned event (0)"><svg><use href="#zero"/></svg>Event</button><output id="clock">0 ms</output></div>
+    <div class="group tools">
+      <button class="icon" id="overlays" aria-label="Show tracking guides" title="Tracking guides" aria-pressed="true"><svg><use href="#eye"/></svg></button>
+      <button class="plain" id="edit"><svg><use href="#focus"/></svg>Align &amp; track</button>
+    </div>
+  </div>
+  <div class="analysis">
+    <section class="timeline">
+      <div class="sectionhead"><h2>Displacement</h2>
+        <div class="selector" role="group" aria-label="Displacement axis"><button id="x" aria-pressed="true">X</button><button id="y" aria-pressed="false">Y</button></div>
+        <span class="rate">60 Hz</span>
+      </div>
+      <div id="plot">
+        <canvas id="curve" role="img" aria-label="Displacement from the marked event"></canvas>
+        <input type="range" min="-36" max="59" value="0" id="scrub" aria-label="Time from event in samples">
+      </div>
+    </section>
+    <section class="summary">
+      <div class="sectionhead"><h2 id="headline">Largest gap</h2><button id="json" class="plain" title="Download all measurements" disabled><svg><use href="#down"/></svg>JSON</button></div>
+      <button id="peak" class="plain" title="Jump to the measured time"><span id="metric">—</span><span id="when"></span><svg><use href="#jump"/></svg></button>
+      <table>
+        <thead><tr><th>After event</th><th class="a">A</th><th class="b">B</th></tr></thead>
+        <tbody><tr><th>Peak travel</th><td></td><td></td></tr>
+        <tr><th>Largest step</th><td></td><td></td></tr>
+        <tr><th>Settled by</th><td></td><td></td></tr></tbody>
+      </table>
+    </section>
+  </div>
+  <p id="warnings" role="status" hidden></p>
+  <footer><span>Processed on this device</span><button id="reset" class="plain" hidden>Load demo</button><a href="https://github.com/huccct/motion-lens" target="_blank" rel="noopener">GitHub ↗</a></footer>
+</main>
+<dialog id="guideBox">
+  <form method="dialog"><button class="icon" aria-label="Close guide">×</button></form>
+  <h2>Find where the motion changes</h2>
+  <p>Try the West Lake demo first. The two markers start and end together. Press play to compare their paths after release.</p>
+  <ol>
+    <li><b>Import clips.</b> Choose a current recording and an optional reference with the same scale and gesture speed. You can also drop them here.</li>
+    <li><b>Align &amp; track.</b> In each clip, mark the same event, such as the last frame before a finger lifts. Box a small, distinctive detail that keeps its shape.</li>
+    <li><b>Inspect.</b> Scrub the curve. X is positive to the right and Y is positive down. The outline follows your selection. The fixed guide marks its original center.</li>
+    <li><b>Copy for AI.</b> Paste the measurements into your coding assistant, describe the intended behavior, then rerun after the change. No images or file names are included.</li>
+  </ol>
+  <p>The tracker estimates position in source pixels at 60 samples per second. Slow sources can repeat frames. Rotation, zoom, occlusion and repeated patterns can confuse it. Check the overlay before trusting the numbers.</p>
+  <p>Gap compares aligned displacements. Peak travel is the largest absolute offset. Largest step measures consecutive samples. Settling requires the final 100 ms or more to stay within 2 px of the final position. A missing value is shown as a dash.</p>
+  <p><kbd>Space</kbd> Play or pause　<kbd>←</kbd> <kbd>→</kbd> Step　<kbd>0</kbd> Event</p>
+</dialog>
+<dialog id="manual"><form method="dialog"><button class="icon" aria-label="Close report">×</button></form><h2>Copy the investigation brief</h2><textarea readonly aria-label="AI brief"></textarea></dialog>
+<div id="toast" role="status"></div>
+<noscript>Motion Lens needs JavaScript to play and measure your clips.</noscript>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
